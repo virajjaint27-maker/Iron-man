@@ -1,0 +1,17 @@
+{
+  "name": "iron-man-space-flight-game",
+  "version": "1.0.0",
+  "description": "3D Iron Man Flying Space Game with HTML5 Canvas, Three.js, Mobile Controls, and Node/Express/Socket.IO Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "author": "Stark Industries / Arena",
+  "license": "MIT"
+}

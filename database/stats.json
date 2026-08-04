@@ -1,0 +1,54 @@
+{
+  "globalStats": {
+    "totalGamesPlayed": 43,
+    "totalAsteroidsDestroyed": 808,
+    "totalDistanceFlown": 55090,
+    "totalStarkCellsCollected": 194,
+    "highestComboRecord": 30,
+    "highestScoreRecord": 15000
+  },
+  "achievements": [
+    {
+      "id": "first_flight",
+      "title": "First Flight",
+      "description": "Launch Iron Man into deep space for the first time.",
+      "icon": "🚀",
+      "unlocked": true
+    },
+    {
+      "id": "stark_speed",
+      "title": "Stark Supersonic",
+      "description": "Engage Boost Thrusters and exceed Mach 10 in space.",
+      "icon": "⚡",
+      "unlocked": true
+    },
+    {
+      "id": "asteroid_destroyer",
+      "title": "Asteroid Annihilator",
+      "description": "Destroy 10 space asteroids using Repulsor blasts.",
+      "icon": "☄️",
+      "unlocked": true
+    },
+    {
+      "id": "barrel_roll_master",
+      "title": "Do a Barrel Roll!",
+      "description": "Perform 5 evasive barrel rolls to dodge space obstacles.",
+      "icon": "🔄",
+      "unlocked": true
+    },
+    {
+      "id": "arc_reactor",
+      "title": "Arc Reactor Powered",
+      "description": "Collect 5 Stark Tech Energy Cells in a single flight.",
+      "icon": "🔋",
+      "unlocked": true
+    },
+    {
+      "id": "space_avenger",
+      "title": "Space Avenger",
+      "description": "Achieve a combo multiplier of 10x or higher.",
+      "icon": "🛡️",
+      "unlocked": true
+    }
+  ]
+}

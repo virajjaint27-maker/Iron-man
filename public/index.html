@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STARK INDUSTRIES - IRON MAN MARK LXXXV SPACE FLIGHT SYSTEM</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Three.js and GLTFLoader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <!-- Socket.IO Client -->
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="three-canvas"></canvas>
+  </div>
+
+  <!-- HUD LAYER (Shown During Mission) -->
+  <div id="hud-layer">
+    <div class="hud-top-bar">
+      <!-- Shield & Boost Meters -->
+      <div class="hud-panel hud-meters-container">
+        <div class="meter-wrapper">
+          <div class="meter-header">
+            <span>ARC REACTOR SHIELD</span>
+            <span>MARK LXXXV</span>
+          </div>
+          <div class="meter-bar-bg">
+            <div id="shield-fill" class="meter-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+        <div class="meter-wrapper" style="margin-top: 6px;">
+          <div class="meter-header">
+            <span>THRUSTER BOOST FUEL</span>
+            <span>SUPERSONIC</span>
+          </div>
+          <div class="meter-bar-bg">
+            <div id="boost-fill" class="meter-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score & Speed Stats -->
+      <div class="hud-panel">
+        <div class="hud-stat-group">
+          <span class="hud-label">MISSION SCORE</span>
+          <div class="hud-value-row">
+            <span id="val-score" class="hud-value">0</span>
+            <span class="hud-unit">PTS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-panel panel-gold">
+        <div class="hud-stat-group">
+          <span class="hud-label">FLIGHT VELOCITY</span>
+          <div class="hud-value-row">
+            <span id="val-speed" class="hud-value">45.0</span>
+            <span class="hud-unit">KM/S</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-panel">
+        <div class="hud-stat-group">
+          <span class="hud-label">COMBO & RANGE</span>
+          <div class="hud-value-row">
+            <span id="val-combo" class="hud-value" style="color: #00ff66;">1x</span>
+            <span id="val-distance" class="hud-unit" style="font-size: 1.1rem; color: #fff; margin-left: 10px;">0 km</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-panel panel-red">
+        <div class="hud-stat-group">
+          <span class="hud-label">ONLINE PILOTS</span>
+          <div class="hud-value-row">
+            <span id="val-pilots" class="hud-value">1</span>
+            <span class="hud-unit">ACTIVE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Right Toggle Buttons -->
+    <div class="hud-toggles">
+      <button id="btn-toggle-mobile-hud" class="mini-toggle-btn">📱 TOUCH HUD: OFF</button>
+      <button id="btn-show-leaderboard" class="mini-toggle-btn">🏆 LEADERBOARD</button>
+      <button id="btn-show-achievements" class="mini-toggle-btn">🎖️ BADGES</button>
+    </div>
+
+    <!-- Space Event Alert Banner -->
+    <div id="event-banner">
+      <span style="font-size: 1.4rem;">⚠️</span>
+      <span id="event-banner-text">STARK SECTOR ALERT: ASTEROID CLUSTER INCOMING</span>
+    </div>
+
+    <!-- Bottom HUD Layer with Radar -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; width: 100%;">
+      <!-- Left: Mini Radar Compass -->
+      <div class="hud-panel" style="padding: 10px;">
+        <div class="hud-label" style="text-align: center; margin-bottom: 6px;">SECTOR RADAR</div>
+        <div class="hud-radar-box">
+          <div class="radar-grid"></div>
+          <div class="radar-sweep"></div>
+          <canvas id="radar-canvas" width="140" height="140"></canvas>
+        </div>
+      </div>
+
+      <!-- Right: Weapon & Flight Mode Status -->
+      <div class="hud-panel panel-gold" style="text-align: right;">
+        <div class="hud-label">WEAPON SYSTEMS</div>
+        <div style="font-family: 'Orbitron'; font-weight: 800; color: #fff; font-size: 1.1rem;">
+          REPULSORS ACTIVE
+        </div>
+        <div style="font-size: 0.8rem; color: #00f3ff; margin-top: 4px;">
+          ARC REACTOR AT OPTIMAL OUTPUT
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CROSSHAIR RETICLE OVERLAY -->
+  <div id="reticle-overlay">
+    <div class="reticle-circle"></div>
+    <div class="reticle-dot"></div>
+  </div>
+
+  <!-- MOBILE & TOUCH ON-SCREEN CONTROLS -->
+  <div id="mobile-controls">
+    <!-- Virtual Joystick / D-Pad -->
+    <div id="joystick-area">
+      <div id="joystick-knob"></div>
+    </div>
+
+    <!-- Action Buttons Group -->
+    <div class="mobile-buttons-group">
+      <div id="btn-fire" class="hud-action-btn">
+        <span class="btn-icon">🔴</span>
+        <span>FIRE</span>
+      </div>
+      <div id="btn-boost" class="hud-action-btn">
+        <span class="btn-icon">⚡</span>
+        <span>BOOST</span>
+      </div>
+      <div id="btn-roll" class="hud-action-btn">
+        <span class="btn-icon">🔄</span>
+        <span>ROLL</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- START MISSION SCREEN -->
+  <div id="screen-start" class="overlay-screen">
+    <div class="screen-card">
+      <div class="card-header">
+        <div>
+          <div class="stark-title">STARK INDUSTRIES</div>
+          <div class="stark-subtitle">MARK LXXXV SPACE FLIGHT COMMAND SYSTEM</div>
+        </div>
+        <div class="arc-reactor-badge">
+          <div class="arc-reactor-core"></div>
+        </div>
+      </div>
+
+      <p style="color: #ccdbe8; line-height: 1.6; margin-bottom: 15px; font-size: 1rem;">
+        Welcome Pilot. You are operating the <strong>Iron Man Mark LXXXV</strong> armored space suit. Fly through deep space, destroy incoming asteroids and rogue drones with your Repulsor beams, and collect Stark Tech Power Cells to restore shields and boost fuel!
+      </p>
+
+      <div class="controls-grid">
+        <div class="control-item">
+          <span class="key-badge">W/A/S/D / ARROWS</span>
+          <span style="font-size: 0.9rem;">Flight Movement</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">SPACE / CLICK</span>
+          <span style="font-size: 0.9rem;">Fire Repulsor Blasts</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">SHIFT / B</span>
+          <span style="font-size: 0.9rem;">Supersonic Boost</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">Q / E / R</span>
+          <span style="font-size: 0.9rem;">Evasive Barrel Roll</span>
+        </div>
+      </div>
+
+      <div style="margin: 10px 0; color: #ffb700; font-size: 0.85rem;">
+        * Fully functional Touch & Mobile On-Screen Controls included! (Virtual Joystick + Fire, Boost, and Roll buttons).
+      </div>
+
+      <div class="stark-btn-group" style="justify-content: space-between; align-items: center;">
+        <div>
+          <span id="loading-text" style="font-family: Orbitron; font-size: 0.82rem; color: #00f3ff;">
+            SYSTEM INITIALIZED & READY
+          </span>
+        </div>
+        <button id="btn-start-mission" class="stark-btn">
+          <span>🚀 LAUNCH MISSION</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER / MISSION DEBRIEF SCREEN -->
+  <div id="screen-gameover" class="overlay-screen" style="display: none;">
+    <div class="screen-card">
+      <div class="card-header">
+        <div>
+          <div class="stark-title" style="color: #ff2a5f;">MISSION DEBRIEF</div>
+          <div class="stark-subtitle">ARC REACTOR COMPROMISED - SECTOR LOG</div>
+        </div>
+        <div class="arc-reactor-badge" style="border-color: #ff2a5f;">
+          <div class="arc-reactor-core" style="box-shadow: 0 0 15px #ff2a5f;"></div>
+        </div>
+      </div>
+
+      <!-- Stats Summary -->
+      <div class="controls-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 20px;">
+        <div class="control-item">
+          <div>
+            <div class="hud-label">FINAL SCORE</div>
+            <div id="end-score" class="hud-value" style="font-size: 1.4rem;">0</div>
+          </div>
+        </div>
+        <div class="control-item">
+          <div>
+            <div class="hud-label">DISTANCE FLOWN</div>
+            <div id="end-distance" class="hud-value" style="font-size: 1.4rem; color: #ffb700;">0 km</div>
+          </div>
+        </div>
+        <div class="control-item">
+          <div>
+            <div class="hud-label">ASTEROIDS DESTROYED</div>
+            <div id="end-asteroids" class="hud-value" style="font-size: 1.4rem; color: #00ff66;">0</div>
+          </div>
+        </div>
+        <div class="control-item">
+          <div>
+            <div class="hud-label">MAX COMBO REACHED</div>
+            <div id="end-combo" class="hud-value" style="font-size: 1.4rem;">1x</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit High Score Name Entry -->
+      <div class="hud-label">SUBMIT SCORE TO STARK LEADERBOARD DATABASE</div>
+      <div class="name-input-group">
+        <input id="input-pilot-name" type="text" class="stark-input" placeholder="ENTER PILOT NAME (E.G. TONY STARK)" maxlength="24" value="Tony Stark" />
+        <button id="btn-submit-score" class="stark-btn gold-btn">SUBMIT TO COMM LINK</button>
+      </div>
+
+      <!-- Top Leaderboard Table -->
+      <div class="hud-label" style="margin-top: 15px;">TOP 10 ACTIVE STARK PILOTS</div>
+      <div class="table-container">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>PILOT NAME</th>
+              <th>SCORE</th>
+              <th>RANGE</th>
+              <th>COMBO</th>
+            </tr>
+          </thead>
+          <tbody id="gameover-leaderboard-tbody">
+            <!-- Populated via js -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="stark-btn-group" style="justify-content: flex-end;">
+        <button id="btn-replay-mission" class="stark-btn">
+          <span>🔄 RE-LAUNCH MISSION</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div id="modal-leaderboard" class="overlay-screen" style="display: none;">
+    <div class="screen-card">
+      <div class="card-header">
+        <div>
+          <div class="stark-title">STARK LEADERBOARD</div>
+          <div class="stark-subtitle">TOP ACTIVE SPACE PILOTS GLOBAL COMM</div>
+        </div>
+        <button id="btn-close-leaderboard" class="stark-btn" style="padding: 6px 12px; font-size: 0.8rem;">✕ CLOSE</button>
+      </div>
+      <div class="table-container" style="max-height: 400px;">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>PILOT NAME</th>
+              <th>SCORE</th>
+              <th>RANGE</th>
+              <th>COMBO</th>
+            </tr>
+          </thead>
+          <tbody id="modal-leaderboard-tbody">
+            <!-- Populated via js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACHIEVEMENTS / BADGES MODAL -->
+  <div id="modal-achievements" class="overlay-screen" style="display: none;">
+    <div class="screen-card">
+      <div class="card-header">
+        <div>
+          <div class="stark-title">STARK TECH BADGES</div>
+          <div class="stark-subtitle">MISSION ACHIEVEMENTS & PROTOCOLS</div>
+        </div>
+        <button id="btn-close-achievements" class="stark-btn" style="padding: 6px 12px; font-size: 0.8rem;">✕ CLOSE</button>
+      </div>
+      <div id="achievements-list" style="max-height: 380px; overflow-y: auto;">
+        <!-- Populated via js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- JS Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

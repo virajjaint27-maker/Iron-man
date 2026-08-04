@@ -1,0 +1,62 @@
+[
+  {
+    "id": "pilot-1785824837435-940",
+    "name": "Arena Tester",
+    "score": 15000,
+    "distance": 9200,
+    "asteroidsDestroyed": 160,
+    "combo": 30,
+    "mode": "Endless Space",
+    "date": "2026-08-04T06:27:17.435Z"
+  },
+  {
+    "id": "stark-01",
+    "name": "Tony Stark (Mark LXXXV)",
+    "score": 12500,
+    "distance": 8450,
+    "asteroidsDestroyed": 142,
+    "combo": 24,
+    "mode": "Endless Space",
+    "date": "2026-08-04T05:10:00.000Z"
+  },
+  {
+    "id": "rhodey-02",
+    "name": "Col. James Rhodes (War Machine)",
+    "score": 9800,
+    "distance": 6800,
+    "asteroidsDestroyed": 115,
+    "combo": 18,
+    "mode": "Endless Space",
+    "date": "2026-08-04T04:45:00.000Z"
+  },
+  {
+    "id": "friday-03",
+    "name": "F.R.I.D.A.Y. AI",
+    "score": 7650,
+    "distance": 5400,
+    "asteroidsDestroyed": 88,
+    "combo": 15,
+    "mode": "Endless Space",
+    "date": "2026-08-04T04:20:00.000Z"
+  },
+  {
+    "id": "pepper-04",
+    "name": "Pepper Potts (Rescue)",
+    "score": 6200,
+    "distance": 4700,
+    "asteroidsDestroyed": 64,
+    "combo": 12,
+    "mode": "Endless Space",
+    "date": "2026-08-04T03:50:00.000Z"
+  },
+  {
+    "id": "peter-05",
+    "name": "Peter Parker (Iron Spider)",
+    "score": 4500,
+    "distance": 3900,
+    "asteroidsDestroyed": 45,
+    "combo": 10,
+    "mode": "Endless Space",
+    "date": "2026-08-04T03:15:00.000Z"
+  }
+]
